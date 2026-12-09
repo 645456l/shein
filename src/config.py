@@ -1,8 +1,10 @@
 from pathlib import Path
 
 # ==================== 1. D 盘工作路径配置 ====================
-WORK_DIR = Path(r"D:\shein_f4")
-RAW_DIR = Path(r"D:\shein_f4\F4_包裹何时到_资料包\data")
+WORK_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = WORK_DIR / "data"
+_PACK_DATA = WORK_DIR / "F4_包裹何时到_资料包" / "data"
+RAW_DIR = _PACK_DATA if _PACK_DATA.exists() else DATA_DIR
 DATA_DIR = WORK_DIR / "data"
 MODEL_DIR = WORK_DIR / "models"
 SUB_DIR = WORK_DIR / "submissions"

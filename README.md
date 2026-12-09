@@ -22,4 +22,5 @@
     python submit_final.py                                # 4. 线上 SuperBlend 推理与缓存落盘 (~27 min)
     python run_km_clop_v4.py --mode local                 # 5. 35d Stute KM-CLOP-v4 本地验证 (~16 min)
     python run_km_clop_v4.py --mode submit --half-life 4.5 # 6. 生成终版合规提交 submissions/sub_final_v4_km_strict.csv (~21 min)
-    python make_report_figures.py && python build_report_pdf.py # 7. 复现全部 6 张高清图与 9 页 PDF (<15 s)
+    python make_report_figures.py                         # 7. 复现全部 6 张高清图 (<10 s)
+    python build_report_pdf.py                            # 8. 构建终版 9 页 PDF (<5 s)

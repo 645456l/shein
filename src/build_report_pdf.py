@@ -13,9 +13,9 @@ TEAM_INFO = {
     "work_title": "面向非平稳长尾履约的 Stute KM 生存校准与有界拉格朗日最优承诺框架",
     "track_name": "SHEIN F4 赛道：跨境电商全链路物流履约时效预测（ETA 承诺优化）",
     "team_name": "hanhanhan",
-    "members": "刘思维（共 1人）",
+    "members": "刘思维（共 1 人）",
     "affiliation": "海南比勒费尔德应用科学大学",
-    "repo_url": "[可访问至 2026-12-25 的 GitHub / Gitee 代码仓库链接]",
+    "repo_url": "https://github.com/645456l/shein",
     "submit_file": "sub_final_v4_km_strict.csv (911,415 行，ID 对齐/行数/合规校验全通过)",
     "date_str": "2026 年 12 月 9 日",
 }
@@ -433,7 +433,7 @@ def build_html() -> str:
   .p1 .kpi-card {{ padding: 1.8mm 2.2mm; }}
   .p1 table {{ margin: 1.4mm 0 2.0mm 0; font-size: 7.5pt; line-height: 1.24; }}
   .p1 th, .p1 td {{ padding: 1.05mm 1.6mm; }}
-  .p1 .code-box {{ font-size: 7.0pt; line-height: 1.28; padding: 1.9mm 2.6mm; margin: 1.2mm 0 0 0; }}
+  .p1 .code-box {{ font-size: 6.9pt; line-height: 1.20; padding: 1.5mm 2.4mm; margin: 1.0mm 0 0 0; }}
 
   .p3 {{ font-size: 8.6pt; line-height: 1.37; }}
   .p3 h2.sec-title {{ margin: 0 0 1.8mm 0; }}
@@ -550,7 +550,8 @@ python train_v2_ensemble.py --mode local           # 3. v2 122维特征 + LGB/RT
 python submit_final.py                             # 4. 线上 SuperBlend 推理与缓存落盘 (~27 min)
 python run_km_clop_v4.py --mode local              # 5. 35d Stute KM-CLOP-v4 本地验证 (~16 min, 缓存复跑 ~2 min)
 python run_km_clop_v4.py --mode submit --half-life 4.5  # 6. 生成终版合规提交 submissions/sub_final_v4_km_strict.csv (~21 min)
-python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6 张高清图与 9 页 PDF (<15 s)</div>
+python make_report_figures.py                     # 7. 复现全部 6 张高清图 (&lt;10 s)
+python build_report_pdf.py                        # 8. 构建终版 9 页 PDF (&lt;5 s)
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 作品说明单</span>
