@@ -551,7 +551,7 @@ python submit_final.py                             # 4. 线上 SuperBlend 推理
 python run_km_clop_v4.py --mode local              # 5. 35d Stute KM-CLOP-v4 本地验证 (~16 min, 缓存复跑 ~2 min)
 python run_km_clop_v4.py --mode submit --half-life 4.5  # 6. 生成终版合规提交 submissions/sub_final_v4_km_strict.csv (~21 min)
 python make_report_figures.py                     # 7. 复现全部 6 张高清图 (&lt;10 s)
-python build_report_pdf.py                        # 8. 构建终版 9 页 PDF (&lt;5 s)
+python build_report_pdf.py                        # 8. 构建终版 9 页 PDF (&lt;5 s)</div>
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 作品说明单</span>
