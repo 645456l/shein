@@ -550,110 +550,11 @@ python train_v2_ensemble.py --mode local           # 3. v2 122维特征 + LGB/RT
 python submit_final.py                             # 4. 线上 SuperBlend 推理与缓存落盘 (~27 min)
 python run_km_clop_v4.py --mode local              # 5. 35d Stute KM-CLOP-v4 本地验证 (~16 min, 缓存复跑 ~2 min)
 python run_km_clop_v4.py --mode submit --half-life 4.5  # 6. 生成终版合规提交 submissions/sub_final_v4_km_strict.csv (~21 min)
-python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6 张高清图与 10 页 PDF (<15 s)</div>
+python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6 张高清图与 9 页 PDF (<15 s)</div>
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 作品说明单</span>
-    <span>第 1 页 / 共 10 页</span>
-  </div>
-</div>
-
-<!-- ==================== 第 2 页：AI 协作记录 ==================== -->
-<div class="page">
-  <div class="running-header">
-    <span>AI 协作记录 · 人机协同工程决策与实测纠偏实录</span>
-    <span>SHEIN F4 赛道技术方案</span>
-  </div>
-
-  <h2 class="sec-title">AI 协作工具栈与人机分工机制</h2>
-  <p>本项目全程采用<strong>“人类主导假设验证与风控审计 + AI 辅助数学推导与高速代码实现”</strong>的闭环协作模式：人类成员负责赛题指标博弈拆解、原始数据探查、防泄漏红线审查、全量运行实测验收与线上风险把关；AI 协作者（大语言模型与本地代码助手）负责将人类提出的统计思想快速落地为向量化 NumPy/PyTorch 代码、加速消融实验迭代与论文规范化排版。所有关键结论均以本地 526.7 万训练样本与 90.4 万 Holdout 实测日志为唯一准绳，<strong>杜绝未经验证的盲目采纳</strong>。</p>
-
-  <table>
-    <tr>
-      <th style="width:18%;">协作阶段</th>
-      <th style="width:26%;">AI 辅助产出</th>
-      <th style="width:32%;">人类主导验证与关键决策</th>
-      <th style="width:24%;">可互证产物 / 文件</th>
-    </tr>
-    <tr>
-      <td><strong>阶段一：EDA 与防泄漏底座</strong></td>
-      <td class="left">起草数据清洗、Parquet 物理分离与三段式时序切分框架</td>
-      <td class="left">逐列审计字段语义，定调 <code>sign_time < cutoff</code> 硬红线与 <code>y = lag + y_post</code> 物理分解</td>
-      <td class="left"><code>prepare_data.py</code><br><code>config.py</code> · <code>metrics.py</code></td>
-    </tr>
-    <tr>
-      <td><strong>阶段二：特征与异构建模</strong></td>
-      <td class="left">实现 122 维因果特征矩阵、LightGBM 尾部正则与 PyTorch 单调 ResNet</td>
-      <td class="left">主导特征尺度一致性审查、排除缺包依赖并改用本机 RTX 5060 GPU 跨家族融合</td>
-      <td class="left"><code>features_v2.py</code><br><code>nn_quantile.py</code></td>
-    </tr>
-    <tr>
-      <td><strong>阶段三：生存校准与排雷</strong></td>
-      <td class="left">推导 CLOP 凸二分求解器、包络定理报童公式与 Stute KM 质量权重</td>
-      <td class="left">通过逐组风控审计抓出线上 <code>LSP_0007</code> 爆雷隐患与 KM 16d 窗口截断 Bug，决策封版 v4</td>
-      <td class="left"><code>audit_online_risk.py</code><br><code>clop_km_v4.py</code></td>
-    </tr>
-    <tr>
-      <td><strong>阶段四：可视化与交付复核</strong></td>
-      <td class="left">编写 300-DPI 论文配图脚本与 10 页精确控页 PDF 排版引擎</td>
-      <td class="left">逐图视觉审查遮挡/穿字/伪轨迹问题，复核表格与 <code>.npz</code>/<code>.json</code> 一致性</td>
-      <td class="left"><code>make_report_figures.py</code><br><code>build_report_pdf.py</code></td>
-    </tr>
-  </table>
-
-  <h2 class="sec-title">高含金量人机实测纠错闭环实录（5 项核心排雷，代码/日志 100% 可互证）</h2>
-  <table>
-    <tr>
-      <th style="width:6%;">编号</th>
-      <th style="width:22%;">AI 初始方案 / 潜在隐患</th>
-      <th style="width:31%;">人类实测发现与数据证据</th>
-      <th style="width:27%;">最终修正方案与业务收益</th>
-      <th style="width:14%;">代码定位</th>
-    </tr>
-    <tr>
-      <td><strong>C1</strong></td>
-      <td class="left">拟对 <code>shpp_post_no</code> 截取前缀构建美国邮编 <code>zip1/zip2/zip3</code> 地理区域特征</td>
-      <td class="left">人工抽样检查原始字段，证实其为脱敏匿名编码 <code>PC_数字</code> 而非真实 ZIP，按位切片纯属伪特征噪声</td>
-      <td class="left">直接剔除匿名邮编切片，改用真实行政粒度 <code>shpp_chnl × shpp_prvn_nm</code> 成熟统计（跃居 Top 1 重要特征，Gain 221.2×10⁴）</td>
-      <td class="left"><code>features_v2.py</code><br>Top 1 特征</td>
-    </tr>
-    <tr>
-      <td><strong>C2</strong></td>
-      <td class="left">v1 <code>vol_surge</code> 使用固定 <code>[cutoff-14d, cutoff)</code> 基线，且 S2-NN 强制训练 <code>max(best_ep, 6)</code> 轮</td>
-      <td class="left">核查发现固定分母造成 8 月训练与 9 月测试尺度错位；且线上 NN 第 1 轮即早停，硬训 6 轮引发过拟合</td>
-      <td class="left">改为逐单严格因果 <code>[t-15d, t-1d)</code> 滚动基线并增设上游预热保护；S2-NN 严格沿用早停轮数，线上 <code>w_nn</code> 提至 0.25</td>
-      <td class="left"><code>features_v2.py</code><br><code>submit_final.py</code></td>
-    </tr>
-    <tr>
-      <td><strong>C3</strong></td>
-      <td class="left">线上初版 <code>sub_final_v3</code> 沿用 9 天签收窗 <code>SignWin [09-12,09-21)</code> 拟合 CLOP-v3 校准器</td>
-      <td class="left">逐组风控审计发现 <code>LSP_0007</code> 线上均值骤降 −32.4h 至 217.8h（<code>raw_loc = −0.461, β = 0</code>），源于放量减速导致慢件未签收的幸存者偏差</td>
-      <td class="left">彻底弃用 SignWin，引入严格零泄漏 Stute 加权 KM 概率质量原生重拟合 CLOP-v4；<code>LSP_0007</code> 恢复 <code>β = 575.0</code>，均值回调至 233.8h，提前排掉 30~60h 线上大雷</td>
-      <td class="left"><code>audit_online_risk.py</code><br><code>clop_km_v4.py</code></td>
-    </tr>
-    <tr>
-      <td><strong>C4</strong></td>
-      <td class="left">初版加权 KM 队列默认设置 <code>window_days = 16</code>（384 小时）</td>
-      <td class="left">实测 <code>train_base.parquet</code> 发现 384h 处 <code>LSP_0004</code> 仍有 <code>min_surv = 10.67%</code> 在途，<code>P90/P97</code> 全部撞顶截死在 384h，被低估约 185h</td>
-      <td class="left">将队列窗口扩展至 <code>window_days = 35</code>（840h）同时保持半衰期 <code>hl = 4.5d</code>，全组 <code>min_surv</code> 降至 0.74% 以下，完整释放 <code>LSP_0004</code> 真实尾部（489.25h）</td>
-      <td class="left"><code>diagnose_km_shift.py</code><br><code>run_km_clop_v4.py</code></td>
-    </tr>
-    <tr>
-      <td><strong>C5</strong></td>
-      <td class="left">论文可视化环节曾拟用概念性 3D 轨迹图展示优化过程，且初版配图存在 4 处图例遮挡/箭头穿字</td>
-      <td class="left">人工审核识别 3D 图含虚构坐标且混用全局 ME，与真实数据脱节；并逐像素检出图 1/3/4 局部遮挡</td>
-      <td class="left">果断弃用 3D 假轨迹图，改用真实 <code>.npz</code> 驱动的 2D 三服务商承诺余量削峰图（图 6）+ 矢量 SVG 架构图，全图 300-DPI 零遮挡对齐实测数据</td>
-      <td class="left"><code>make_report_figures.py</code><br>图 1–图 6</td>
-    </tr>
-  </table>
-
-  <div class="callout">
-    <strong>协作原则声明：</strong>本方案所有核心算法代码、实验日志、90.4 万行 Holdout 消融数据及 91.1 万行线上提交文件均在本机（32 核 CPU + NVIDIA RTX 5060 GPU）独立运行生成并经人工逐项核验；AI 工具仅承担代码加速、公式排版与文案润色职责，无任何外部数据引入或未授权脚本复用。
-  </div>
-
-  <div class="running-footer">
-    <span>SHEIN F4 跨境全链路物流履约时效预测 · AI 协作记录</span>
-    <span>第 2 页 / 共 10 页</span>
+    <span>第 1 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -707,7 +608,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 1 章 赛题解构与数据诊断</span>
-    <span>第 3 页 / 共 10 页</span>
+    <span>第 2 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -751,7 +652,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 2 章 防泄漏验证与全因果特征工程</span>
-    <span>第 4 页 / 共 10 页</span>
+    <span>第 3 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -837,7 +738,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 3 章 异构概率分位建模与融合</span>
-    <span>第 5 页 / 共 10 页</span>
+    <span>第 4 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -884,7 +785,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 4 章 核心决策创新（上）</span>
-    <span>第 6 页 / 共 10 页</span>
+    <span>第 5 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -933,7 +834,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 4 章 核心决策创新（下）</span>
-    <span>第 7 页 / 共 10 页</span>
+    <span>第 6 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -983,7 +884,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 5 章 本地实验与消融分析</span>
-    <span>第 8 页 / 共 10 页</span>
+    <span>第 7 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -1038,7 +939,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 6 章 线上风控审计与合规体检</span>
-    <span>第 9 页 / 共 10 页</span>
+    <span>第 8 页 / 共 9 页</span>
   </div>
 </div>
 
@@ -1098,7 +999,7 @@ python make_report_figures.py && python build_report_pdf.py  # 7. 复现全部 6
 
   <div class="running-footer">
     <span>SHEIN F4 跨境全链路物流履约时效预测 · 第 7 章 工业部署与未来演进</span>
-    <span>第 10 页 / 共 10 页</span>
+    <span>第 9 页 / 共 9 页</span>
   </div>
 </div>
 
